@@ -4,14 +4,14 @@
 -- Senha de todos os usuários de exemplo: presethub123 (guardada como hash).
 -- =====================================================================
 
--- [CORREÇÃO] senha guardada como hash (pbkdf2) em vez de texto puro
-INSERT INTO Usuario (nome_usuario, email, senha, avatar)
+-- [CORREÇÃO] senha guardada como hash (pbkdf2) em vez de texto puro e coluna bio (opcional)
+INSERT INTO Usuario (nome_usuario, email, senha, avatar, bio)
 VALUES
-('Gabriel',  'gabriel@gmail.com',  'pbkdf2:sha256:1000000$gE2mnRIA9qojKk60$3438e5ef269210c497b22bda90a8d71123a28ed58cab471bdabe3cd85691670e', '\x48656c6c6f20576f726c64'),
-('Calmon',   'calmon@gmail.com',   'pbkdf2:sha256:1000000$wqP9kPfL2KMIkBL6$700fa0989e07e3545aa47309200efb66697c4c7f36314791c37b26c5892c22c4', '\x48656c6c6f20576f726c64'),
-('Matheus',  'matheus@gmail.com',  'pbkdf2:sha256:1000000$MMLbNp8p1M6vyay6$7cecba49d793bfb4b56aa6bd2b6708aaf0ffa0288f94d67aff573e679fb3c18b', '\x48656c6c6f20576f726c64'),
-('Nelson',   'nelson@gmail.com',   'pbkdf2:sha256:1000000$Ou0iPVCacRh8F9DU$047853a1fd0c13311d96dcad5a11910b0fcce1f4cbf36a8ef6fb107b2b21a967', '\x48656c6c6f20576f726c64'),
-('Weverton', 'weverton@gmail.com', 'pbkdf2:sha256:1000000$OlRvvLvHWXECeUfn$db9da9ad7c42e92de67e5b082a141a89809fad24db26a8be781477e897738474', '\x48656c6c6f20576f726c64');
+('Gabriel',  'gabriel@gmail.com',  'pbkdf2:sha256:1000000$gE2mnRIA9qojKk60$3438e5ef269210c497b22bda90a8d71123a28ed58cab471bdabe3cd85691670e', '\x48656c6c6f20576f726c64', 'Guitarrista de rock e blues.'),
+('Calmon',   'calmon@gmail.com',   'pbkdf2:sha256:1000000$wqP9kPfL2KMIkBL6$700fa0989e07e3545aa47309200efb66697c4c7f36314791c37b26c5892c22c4', '\x48656c6c6f20576f726c64', 'Timbres clean e worship.'),
+('Matheus',  'matheus@gmail.com',  'pbkdf2:sha256:1000000$MMLbNp8p1M6vyay6$7cecba49d793bfb4b56aa6bd2b6708aaf0ffa0288f94d67aff573e679fb3c18b', '\x48656c6c6f20576f726c64', NULL),
+('Nelson',   'nelson@gmail.com',   'pbkdf2:sha256:1000000$Ou0iPVCacRh8F9DU$047853a1fd0c13311d96dcad5a11910b0fcce1f4cbf36a8ef6fb107b2b21a967', '\x48656c6c6f20576f726c64', 'Toco na banda da igreja.'),
+('Weverton', 'weverton@gmail.com', 'pbkdf2:sha256:1000000$OlRvvLvHWXECeUfn$db9da9ad7c42e92de67e5b082a141a89809fad24db26a8be781477e897738474', '\x48656c6c6f20576f726c64', NULL);
 
 INSERT INTO ImagemBoard (comprimento, largura, imagem)
 VALUES
