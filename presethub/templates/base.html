@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}PresetHub{% endblock %} · PresetHub</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="{{ url_for('presets.catalogo') }}">Preset<span>Hub</span></a>
+    <nav>
+      <a href="{{ url_for('presets.catalogo') }}">Catálogo</a>
+      {% if g.usuario %}
+        <a href="{{ url_for('presets.novo') }}">Novo preset</a>
+        <a href="{{ url_for('usuarios.meu_perfil') }}" class="eu">
+          <img src="{{ url_for('usuarios.avatar', usuario_id=g.usuario.id) }}" alt="">
+          {{ g.usuario.nome_usuario }}
+        </a>
+        <form method="post" action="{{ url_for('auth.logout') }}"><button class="link">Sair</button></form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Entrar</a>
+        <a class="botao" href="{{ url_for('auth.cadastro') }}">Criar conta</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, mensagem in mensagens %}
+        <div class="aviso {{ categoria }}">{{ mensagem }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

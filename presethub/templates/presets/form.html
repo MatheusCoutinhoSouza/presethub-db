@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar preset' if preset else 'Novo preset' }}{% endblock %}
+{% block conteudo %}
+<h1>{{ 'Editar "' ~ preset.nome ~ '"' if preset else 'Novo preset' }}</h1>
+<form method="post" class="formulario">
+  <label>Nome do preset
+    <input name="nome" required maxlength="100" value="{{ request.form.nome or (preset.nome if preset else '') }}">
+  </label>
+
+  <fieldset>
+    <legend>Visibilidade</legend>
+    {% set atual = request.form.visibilidade or (preset.visibilidade if preset else 'PUBLICO') %}
+    {% for valor, texto, ajuda in [('PUBLICO','Público','aparece nas pesquisas e no seu perfil'),
+                                   ('NAO_LISTADO','Não listado','só quem tiver o link acessa'),
+                                   ('PRIVADO','Privado','só você acessa')] %}
+      <label class="opcao"><input type="radio" name="visibilidade" value="{{ valor }}" {% if atual == valor %}checked{% endif %}>
+        <b>{{ texto }}</b> <span>{{ ajuda }}</span></label>
+    {% endfor %}
+  </fieldset>
+
+  <label>Board
+    <select name="id_imagem_board" required>
+      {% for b in boards %}
+        <option value="{{ b.id }}" {% if preset and preset.id_imagem_board == b.id %}selected{% endif %}>Board {{ b.id }} — {{ b.comprimento }} × {{ b.largura }} cm</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <div class="multi">
+    {% for campo, rotulo, lista in [('categorias','Categorias',categorias), ('generos','Gêneros musicais',generos),
+                                    ('artistas','Artistas',artistas), ('musicas','Músicas',musicas)] %}
+      <fieldset>
+        <legend>{{ rotulo }}</legend>
+        {% for item in lista %}
+          <label class="opcao"><input type="checkbox" name="{{ campo }}" value="{{ item.id }}"
+            {% if item.id in selecionados.get(campo, ()) %}checked{% endif %}> {{ item.nome }}</label>
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+  </div>
+
+  <div class="acoes">
+    <button class="botao">{{ 'Salvar alterações' if preset else 'Criar preset' }}</button>
+    <a href="{{ url_for('presets.detalhe', preset_id=preset.id) if preset else url_for('presets.catalogo') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

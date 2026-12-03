@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: presethub
+    ports:
+      - "5432:5432"
+    volumes:
+      - presethub-dados:/var/lib/postgresql/data
+
+volumes:
+  presethub-dados:
