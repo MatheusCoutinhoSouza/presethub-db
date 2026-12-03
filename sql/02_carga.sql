@@ -1,10 +1,10 @@
 -- =====================================================================
 -- PresetHub - Script de carga inicial (PostgreSQL)
--- Versão corrigida da seção 8 do documento. Mudanças marcadas com [CORREÇÃO].
+-- Carga inicial de dados (seção 8 do documento).
 -- Senha de todos os usuários de exemplo: presethub123 (guardada como hash).
 -- =====================================================================
 
--- [CORREÇÃO] senha guardada como hash (pbkdf2) em vez de texto puro e coluna bio (opcional)
+-- senha guardada como hash (pbkdf2); bio é opcional
 INSERT INTO Usuario (nome_usuario, email, senha, avatar, bio)
 VALUES
 ('Gabriel',  'gabriel@gmail.com',  'pbkdf2:sha256:1000000$gE2mnRIA9qojKk60$3438e5ef269210c497b22bda90a8d71123a28ed58cab471bdabe3cd85691670e', '\x48656c6c6f20576f726c64', 'Guitarrista de rock e blues.'),
@@ -27,8 +27,7 @@ VALUES ('Crunch'), ('Vintage'), ('Clean'), ('Wet'), ('Lead');
 INSERT INTO TipoParametro (nome)
 VALUES ('Ganho'), ('Volume'), ('Feedback'), ('Agudos'), ('Tone');
 
--- [CORREÇÃO] pedais (Tube Screamer e RV-6) sem arquivo de IR, como diz a seção 5;
--- blocos que não vão para o board continuam sem dimensões (agora permitido)
+-- pedais sem arquivo de IR; blocos que não vão para o board não têm dimensões
 INSERT INTO ModeloBlocoEfeito (nome, tipo, imagem, comprimento, largura, arquivo_ir)
 VALUES
 ('Tube Screamer', 'PEDAL',        '\x48656c6c6f20576f726c64', 12.4, 7.4, NULL),
@@ -37,12 +36,11 @@ VALUES
 ('Vox AC30',      'AMPLIFICADOR', '\x48656c6c6f20576f726c64', NULL, NULL, NULL),
 ('4x12" V30',     'GABINETE',     '\x48656c6c6f20576f726c64', NULL, NULL, '\x48656c6c6f20576f726c64');
 
--- [CORREÇÃO] inclusão da artista Ado (id 6): "Tot Musica" precisa de ao menos um
--- artista (cardinalidade 1,n de Musica em ArtistaMusica)
+-- toda música tem ao menos um artista (Ado é a autora de "Tot Musica")
 INSERT INTO Artista (nome)
 VALUES ('Arctic Monkeys'), ('Linkin Park'), ('Citizens'), ('Mauro Henrique'), ('Oficina G3'), ('Ado');
 
--- [CORREÇÃO] preset 3 como NAO_LISTADO, igual à tabela da seção 6
+-- um preset de cada visibilidade
 INSERT INTO Preset (nome, visibilidade, id_usuario_criador, id_imagem_board)
 VALUES
 ('American Clean', 'PUBLICO',     2, 1),
@@ -59,8 +57,7 @@ VALUES
 (FALSE, '2026-09-20 12:00:00', 4, 2),
 (FALSE, '2026-09-15 12:00:00', 1, 2);
 
--- [CORREÇÃO] INSERT de Comentario que faltava; comentário 4 movido do preset 5
--- (PRIVADO, viola RN13) para o preset 4 (PUBLICO)
+-- comentários só em presets públicos ou não listados (RN13)
 INSERT INTO Comentario (texto, dt_publicacao, id_comentario_respondido, id_usuario_autor, id_preset)
 VALUES
 ('Esse ficou bom para tocar Guns n'' roses', '2026-09-01 19:30:00', NULL, 4, 3),
@@ -81,7 +78,7 @@ VALUES
 ('Compartilhar',    '2013-04-30');
 
 -- ---------------------------------------------------------------------
--- [CORREÇÃO] A partir daqui: cargas que faltavam no documento
+-- Blocos utilizados, parâmetros e tabelas associativas
 -- ---------------------------------------------------------------------
 
 -- Cadeias de efeitos (pedais têm posição/rotação; demais blocos não)

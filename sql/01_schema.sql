@@ -1,6 +1,6 @@
 -- =====================================================================
 -- PresetHub - Script de criação do esquema (PostgreSQL)
--- Versão corrigida da seção 7 do documento. Mudanças marcadas com [CORREÇÃO].
+-- Script de criação do esquema (seção 7 do documento).
 -- =====================================================================
 
 DROP TABLE IF EXISTS ParametroBlocoUtilizado, BlocoParametro, ArtistaGeneroMusical,
@@ -15,13 +15,13 @@ CREATE TABLE Usuario (
     email         VARCHAR(255) NOT NULL UNIQUE,
     senha         VARCHAR(255) NOT NULL,   -- guarda o hash da senha, nunca o texto puro
     avatar        BYTEA        NOT NULL,
-    -- [CORREÇÃO] bio opcional, exibida na página de perfil (protótipo "Meu perfil")
+    -- bio opcional, exibida na página de perfil
     bio           VARCHAR(500)
 );
 
 CREATE TABLE ImagemBoard (
     id           SERIAL PRIMARY KEY,
-    -- [CORREÇÃO] INT -> NUMERIC(5,1): as medidas têm casas decimais (ex.: 45.7 cm)
+    -- medidas em cm, com uma casa decimal (ex.: 45.7)
     comprimento  NUMERIC(5,1) NOT NULL CHECK (comprimento > 0),
     largura      NUMERIC(5,1) NOT NULL CHECK (largura > 0),
     imagem       BYTEA NOT NULL
@@ -54,12 +54,12 @@ CREATE TABLE ModeloBlocoEfeito (
     tipo         VARCHAR(15)  NOT NULL
                  CHECK (tipo IN ('PEDAL', 'AMPLIFICADOR', 'GABINETE', 'MICROFONE')),
     imagem       BYTEA        NOT NULL,
-    -- [CORREÇÃO] NUMERIC(5,1) e opcionais: só pedais vão para o board,
+    -- dimensões opcionais: só pedais vão para o board,
     -- então só eles precisam obrigatoriamente de dimensões (ver CHECK abaixo)
     comprimento  NUMERIC(5,1) CHECK (comprimento > 0),
     largura      NUMERIC(5,1) CHECK (largura > 0),
     arquivo_ir   BYTEA,       -- opcional
-    -- [CORREÇÃO] pedal sempre tem dimensões
+    -- pedal sempre tem dimensões
     CONSTRAINT ck_pedal_dimensoes
         CHECK (tipo <> 'PEDAL' OR (comprimento IS NOT NULL AND largura IS NOT NULL))
 );
@@ -72,7 +72,7 @@ CREATE TABLE TipoParametro (
 CREATE TABLE Preset (
     id                  SERIAL PRIMARY KEY,
     nome                VARCHAR(100) NOT NULL,
-    -- [CORREÇÃO] VARCHAR(10) -> VARCHAR(11) e inclusão de 'NAO_LISTADO'
+    -- PUBLICO, PRIVADO ou NAO_LISTADO
     visibilidade        VARCHAR(11)  NOT NULL
                         CHECK (visibilidade IN ('PUBLICO', 'PRIVADO', 'NAO_LISTADO')),
     id_usuario_criador  INT NOT NULL REFERENCES Usuario (id)     ON DELETE CASCADE,
@@ -84,7 +84,7 @@ CREATE TABLE Comentario (
     texto                     VARCHAR   NOT NULL,
     dt_publicacao             TIMESTAMP NOT NULL,
     id_comentario_respondido  INT REFERENCES Comentario (id) ON DELETE CASCADE,  -- opcional
-    -- [CORREÇÃO] RN11: autor opcional e ON DELETE SET NULL (comentário fica anônimo)
+    -- RN11: se o autor excluir a conta, o comentário fica anônimo
     id_usuario_autor          INT REFERENCES Usuario (id) ON DELETE SET NULL,
     id_preset                 INT NOT NULL REFERENCES Preset (id) ON DELETE CASCADE,
     CHECK (id_comentario_respondido <> id)
@@ -95,7 +95,7 @@ CREATE TABLE Avaliacao (
     voto              BOOLEAN NOT NULL, -- TRUE = LIKE, FALSE = DISLIKE
     dt_publicacao     TIMESTAMP NOT NULL,
     id_preset         INT NOT NULL REFERENCES Preset (id) ON DELETE CASCADE,
-    -- [CORREÇÃO] RN11: autor opcional e ON DELETE SET NULL (avaliação fica anônima)
+    -- RN11: se o autor excluir a conta, a avaliação fica anônima
     id_usuario_autor  INT REFERENCES Usuario (id) ON DELETE SET NULL,
     UNIQUE (id_preset, id_usuario_autor) -- um voto por usuário em cada preset
 );

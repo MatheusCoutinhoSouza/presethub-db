@@ -21,8 +21,8 @@ as interações da comunidade:
 ## Estrutura
 
 ```
-sql/01_schema.sql      script de criação do esquema (seção 7, versão corrigida)
-sql/02_carga.sql       script de carga inicial (seção 8, versão corrigida)
+sql/01_schema.sql      script de criação do esquema (seção 7)
+sql/02_carga.sql       script de carga inicial (seção 8)
 init_db.py             apaga, recria e carrega o banco
 app.py                 ponto de entrada da aplicação
 presethub/
@@ -86,16 +86,3 @@ createdb presethub_test     # ou crie pelo pgAdmin
 export TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/presethub_test"
 pytest
 ```
-
-## Correções em relação ao documento
-
-Os scripts em `sql/` são as versões corrigidas das seções 7 e 8 do relatório. As mudanças
-estão marcadas com `[CORREÇÃO]` nos arquivos e explicadas na aba
-**"Correções e Programa"** do documento do trabalho. Em resumo:
-
-- `NAO_LISTADO` passa a ser aceito em `Preset.visibilidade` (e a coluna cresceu para 11 caracteres);
-- as medidas de board e de blocos viraram `NUMERIC(5,1)`, e só pedais são obrigados a ter dimensões. Antes a carga quebrava;
-- o autor de comentários e avaliações virou `ON DELETE SET NULL` (anonimização da RN11);
-- a carga passou a incluir comentários, blocos utilizados, parâmetros e todas as tabelas associativas;
-- o comentário que estava num preset privado (violando a RN13) foi movido para um preset público;
-- `Usuario` ganhou a coluna opcional `bio`, que aparece no protótipo "Meu perfil".
