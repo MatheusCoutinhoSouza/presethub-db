@@ -32,20 +32,24 @@ def cadastro():
         nome = request.form.get("nome_usuario", "").strip()
         email = request.form.get("email", "").strip().lower()
         senha = request.form.get("senha", "")
+        bio = request.form.get("bio", "").strip() or None
         arquivo = request.files.get("avatar")
         avatar = arquivo.read() if arquivo and arquivo.filename else AVATAR_PADRAO
 
         if not nome or not email or len(senha) < 6:
             flash("Preencha nome, e-mail e uma senha com pelo menos 6 caracteres.", "erro")
             return render_template("auth/cadastro.html"), 400
+        if bio and len(bio) > 500:
+            flash("A bio pode ter no máximo 500 caracteres.", "erro")
+            return render_template("auth/cadastro.html"), 400
         if avatar is not AVATAR_PADRAO and tipo_imagem(avatar) not in AVATAR_TIPOS_ACEITOS:
             flash("A foto de perfil deve ser PNG, JPEG, GIF ou WEBP.", "erro")
             return render_template("auth/cadastro.html"), 400
         try:
             novo = db.query_one(
-                """INSERT INTO Usuario (nome_usuario, email, senha, avatar)
-                   VALUES (%s, %s, %s, %s) RETURNING id""",
-                (nome, email, generate_password_hash(senha, method="pbkdf2:sha256"), avatar),
+                """INSERT INTO Usuario (nome_usuario, email, senha, avatar, bio)
+                   VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+                (nome, email, generate_password_hash(senha, method="pbkdf2:sha256"), avatar, bio),
             )
             db.get_conn().commit()
         except psycopg.errors.UniqueViolation:

@@ -5,7 +5,8 @@
   <img class="avatar" src="{{ url_for('usuarios.avatar', usuario_id=usuario.id) }}" alt="">
   <div>
     <h1>{{ usuario.nome_usuario }}</h1>
-    <p class="metricas"><b>{{ metricas.publicados }}</b> presets públicos · <b>{{ metricas.likes }}</b> likes recebidos</p>
+    {% if usuario.bio %}<p class="bio">{{ usuario.bio }}</p>{% endif %}
+    <p class="metricas"><b>{{ metricas.publicados }}</b> presets públicos · <b>{{ metricas.likes }}</b> likes recebidos{% if metricas.aprovacao is not none %} · avaliação média <b>{{ metricas.aprovacao|int }}%</b> de likes{% endif %}</p>
   </div>
 </div>
 <section class="painel">

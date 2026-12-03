@@ -6,7 +6,14 @@
   <div>
     <h1>{{ g.usuario.nome_usuario }}</h1>
     <p class="autor">{{ g.usuario.email }} · <a href="{{ url_for('usuarios.perfil_publico', usuario_id=g.usuario.id) }}">ver perfil público</a></p>
-    <p class="metricas"><b>{{ metricas.publicados }}</b> presets públicos · <b>{{ metricas.likes }}</b> likes · <b>{{ metricas.dislikes }}</b> dislikes recebidos</p>
+    {% if g.usuario.bio %}<p class="bio">{{ g.usuario.bio }}</p>{% endif %}
+    <p class="metricas"><b>{{ metricas.publicados }}</b> presets públicos · <b>{{ metricas.likes }}</b> likes · <b>{{ metricas.dislikes }}</b> dislikes recebidos{% if metricas.aprovacao is not none %} · avaliação média <b>{{ metricas.aprovacao|int }}%</b> de likes{% endif %}</p>
+    <details class="editar-bio"><summary>{{ 'Editar bio' if g.usuario.bio else 'Adicionar bio' }}</summary>
+      <form method="post" action="{{ url_for('usuarios.editar_bio') }}">
+        <textarea name="bio" rows="3" maxlength="500">{{ g.usuario.bio or '' }}</textarea>
+        <button class="botao pequeno">Salvar bio</button>
+      </form>
+    </details>
   </div>
   <a class="botao" href="{{ url_for('presets.novo') }}">Novo preset</a>
 </div>

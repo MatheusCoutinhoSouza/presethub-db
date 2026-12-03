@@ -26,7 +26,9 @@ def _metricas(usuario_id):
     return db.query_one(
         """SELECT COUNT(DISTINCT p.id) FILTER (WHERE p.visibilidade = 'PUBLICO') AS publicados,
                   COUNT(a.id) FILTER (WHERE a.voto)     AS likes,
-                  COUNT(a.id) FILTER (WHERE NOT a.voto) AS dislikes
+                  COUNT(a.id) FILTER (WHERE NOT a.voto) AS dislikes,
+                  -- avaliação média: percentual de likes entre as avaliações recebidas
+                  ROUND(100.0 * COUNT(a.id) FILTER (WHERE a.voto) / NULLIF(COUNT(a.id), 0)) AS aprovacao
              FROM Preset p
              LEFT JOIN Avaliacao a ON a.id_preset = p.id
             WHERE p.id_usuario_criador = %s""",
@@ -46,7 +48,7 @@ def meu_perfil():
 
 @bp.route("/usuarios/<int:usuario_id>")
 def perfil_publico(usuario_id):
-    usuario = db.query_one("SELECT id, nome_usuario FROM Usuario WHERE id = %s", (usuario_id,))
+    usuario = db.query_one("SELECT id, nome_usuario, bio FROM Usuario WHERE id = %s", (usuario_id,))
     if usuario is None:
         abort(404)
     # a página pública mostra apenas os presets públicos
@@ -54,6 +56,19 @@ def perfil_publico(usuario_id):
                        (usuario_id,))
     return render_template("usuarios/perfil_publico.html", usuario=usuario, presets=presets,
                            metricas=_metricas(usuario_id))
+
+
+@bp.route("/perfil/bio", methods=["POST"])
+@login_obrigatorio
+def editar_bio():
+    bio = request.form.get("bio", "").strip() or None
+    if bio and len(bio) > 500:
+        flash("A bio pode ter no máximo 500 caracteres.", "erro")
+        return redirect(url_for("usuarios.meu_perfil"))
+    db.get_conn().execute("UPDATE Usuario SET bio = %s WHERE id = %s", (bio, g.usuario["id"]))
+    db.get_conn().commit()
+    flash("Bio atualizada.", "ok")
+    return redirect(url_for("usuarios.meu_perfil"))
 
 
 @bp.route("/usuarios/<int:usuario_id>/avatar")

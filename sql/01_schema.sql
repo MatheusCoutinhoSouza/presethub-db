@@ -14,7 +14,9 @@ CREATE TABLE Usuario (
     nome_usuario  VARCHAR(50)  NOT NULL UNIQUE,
     email         VARCHAR(255) NOT NULL UNIQUE,
     senha         VARCHAR(255) NOT NULL,   -- guarda o hash da senha, nunca o texto puro
-    avatar        BYTEA        NOT NULL
+    avatar        BYTEA        NOT NULL,
+    -- [CORREÇÃO] bio opcional, exibida na página de perfil (protótipo "Meu perfil")
+    bio           VARCHAR(500)
 );
 
 CREATE TABLE ImagemBoard (

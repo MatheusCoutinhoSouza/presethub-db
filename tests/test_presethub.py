@@ -241,10 +241,15 @@ def test_excluir_conta_anonimiza(client):  # RN11
 
 
 def test_cadastro_e_perfis(client):
-    r = client.post("/cadastro", data={"nome_usuario": "ana", "email": "ana@x.com", "senha": "123456"})
+    r = client.post("/cadastro", data={"nome_usuario": "ana", "email": "ana@x.com", "senha": "123456",
+                                       "bio": "Baixista"})
     assert r.status_code == 302
+    assert sql("SELECT bio FROM Usuario WHERE nome_usuario = 'ana'") == [("Baixista",)]
+    client.post("/perfil/bio", data={"bio": "Baixista de jazz"})
+    assert "Baixista de jazz" in client.get("/perfil").get_data(as_text=True)
     assert client.get("/perfil").status_code == 200
-    assert client.get("/usuarios/2").status_code == 200
+    html = client.get("/usuarios/2").get_data(as_text=True)
+    assert "Timbres clean e worship." in html and "avaliação média" in html
     assert client.get("/usuarios/2/avatar").mimetype == "image/svg+xml"
     r = client.post("/cadastro", data={"nome_usuario": "ana", "email": "outra@x.com", "senha": "123456"})
     assert r.status_code == 400  # nome repetido

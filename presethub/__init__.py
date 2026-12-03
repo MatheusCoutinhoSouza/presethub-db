@@ -21,7 +21,7 @@ def create_app(config=None):
         uid = session.get("uid")
         if uid is not None:
             g.usuario = db.query_one(
-                "SELECT id, nome_usuario, email FROM Usuario WHERE id = %s", (uid,)
+                "SELECT id, nome_usuario, email, bio FROM Usuario WHERE id = %s", (uid,)
             )
             if g.usuario is None:
                 session.clear()

@@ -6,6 +6,9 @@
   <label>Nome de usuário<input name="nome_usuario" required maxlength="50" value="{{ request.form.nome_usuario }}"></label>
   <label>E-mail<input name="email" type="email" required maxlength="255" value="{{ request.form.email }}"></label>
   <label>Senha<input name="senha" type="password" required minlength="6"></label>
+  <label>Bio <span class="dica">(opcional)</span>
+    <textarea name="bio" rows="3" maxlength="500" placeholder="Fale um pouco sobre você e o seu som">{{ request.form.bio }}</textarea>
+  </label>
   <label>Foto de perfil <span class="dica">(opcional — PNG, JPEG, GIF ou WEBP, até 2 MB)</span>
     <input name="avatar" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
   </label>

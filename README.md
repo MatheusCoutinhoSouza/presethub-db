@@ -16,7 +16,7 @@ as interações da comunidade:
 | Cadeia de efeitos: adicionar, remover, reordenar blocos e ajustar parâmetros; menu de blocos agrupado por tipo e com pesquisa por nome | RF06, RF10, RN07, RN08 |
 | Board visual: pedais com posição e rotação, validados para ficarem dentro do board e sem sobreposição; só pedais vão para o board | RF05, RN06, RN09 |
 | Like/dislike (um por usuário, pode trocar ou remover) e comentários com respostas; presets privados não recebem nenhum dos dois | RF04, RF19, RN05, RN10, RN12, RN13 |
-| Perfil próprio (presets separados por visibilidade e métricas), perfil público e exclusão de conta com anonimização de comentários e avaliações | RF20, RN11 |
+| Perfil próprio (bio editável, presets separados por visibilidade, métricas e avaliação média), perfil público e exclusão de conta com anonimização de comentários e avaliações | RF01, RF20, RN11 |
 
 ## Estrutura
 
@@ -97,4 +97,5 @@ estão marcadas com `[CORREÇÃO]` nos arquivos e explicadas na aba
 - as medidas de board e de blocos viraram `NUMERIC(5,1)`, e só pedais são obrigados a ter dimensões. Antes a carga quebrava;
 - o autor de comentários e avaliações virou `ON DELETE SET NULL` (anonimização da RN11);
 - a carga passou a incluir comentários, blocos utilizados, parâmetros e todas as tabelas associativas;
-- o comentário que estava num preset privado (violando a RN13) foi movido para um preset público.
+- o comentário que estava num preset privado (violando a RN13) foi movido para um preset público;
+- `Usuario` ganhou a coluna opcional `bio`, que aparece no protótipo "Meu perfil".

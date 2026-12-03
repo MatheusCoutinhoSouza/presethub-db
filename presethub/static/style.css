@@ -117,6 +117,10 @@ label.opcao span { color: var(--suave); font-size: .85rem; }
 .perfil > div { flex: 1; }
 .avatar { width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--borda); }
 .metricas { margin: .2rem 0 0; }
+.bio { margin: .3rem 0; max-width: 60ch; }
+.editar-bio { margin-top: .4rem; font-size: .85rem; color: var(--suave); }
+.editar-bio summary { cursor: pointer; }
+.editar-bio form { max-width: 420px; margin-top: .4rem; }
 .tabela { width: 100%; border-collapse: collapse; }
 .tabela th, .tabela td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--borda); }
 .tabela th { color: var(--suave); font-weight: 500; font-size: .85rem; }
