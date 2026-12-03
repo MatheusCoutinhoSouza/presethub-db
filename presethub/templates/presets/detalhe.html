@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block titulo %}{{ preset.nome }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div>
+    <h1>{{ preset.nome }} <span class="vis {{ preset.visibilidade|lower }}">{{ preset.visibilidade|visibilidade }}</span></h1>
+    <p class="autor">por <a href="{{ url_for('usuarios.perfil_publico', usuario_id=preset.id_usuario_criador) }}">{{ preset.criador }}</a></p>
+  </div>
+  <div class="acoes">
+    {% if g.usuario %}
+      <form method="post" action="{{ url_for('presets.copiar', preset_id=preset.id) }}">
+        <button class="botao secundario">Copiar preset</button>
+      </form>
+    {% endif %}
+    {% if dono %}
+      <a class="botao secundario" href="{{ url_for('presets.editar', preset_id=preset.id) }}">Editar</a>
+      <form method="post" action="{{ url_for('presets.excluir', preset_id=preset.id) }}"
+            onsubmit="return confirm('Excluir este preset? Isso não pode ser desfeito.')">
+        <button class="botao perigo">Excluir</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="tags grande">
+  {% for c in associacoes.categorias %}<span class="tag cat">{{ c.nome }}</span>{% endfor %}
+  {% for x in associacoes.generos %}<span class="tag gen">{{ x.nome }}</span>{% endfor %}
+  {% for x in associacoes.artistas %}<span class="tag art">{{ x.nome }}</span>{% endfor %}
+  {% for x in associacoes.musicas %}<span class="tag mus">♪ {{ x.nome }}</span>{% endfor %}
+</div>
+
+<section class="painel">
+  <h2>Board <small>{{ preset.board_comprimento }} × {{ preset.board_largura }} cm</small></h2>
+  {% set bc = preset.board_comprimento|float %}{% set bl = preset.board_largura|float %}
+  <svg class="board" viewBox="-1 -1 {{ bc + 2 }} {{ bl + 2 }}" role="img" aria-label="Disposição dos pedais no board">
+    <rect x="0" y="0" width="{{ bc }}" height="{{ bl }}" rx="1" class="superficie"/>
+    {% for b in blocos if b.tipo == 'PEDAL' %}
+      {% if b.rotacao in (90, 270) %}{% set w = b.largura|float %}{% set h = b.comprimento|float %}
+      {% else %}{% set w = b.comprimento|float %}{% set h = b.largura|float %}{% endif %}
+      <g>
+        <rect x="{{ b.posicao_x }}" y="{{ b.posicao_y }}" width="{{ w }}" height="{{ h }}" rx="0.6" class="pedal"/>
+        {% set cx = b.posicao_x + w / 2 %}{% set cy = b.posicao_y + h / 2 %}
+        <text x="{{ cx }}" y="{{ cy }}" class="rotulo"{% if h > w %} transform="rotate(-90 {{ cx }} {{ cy }})"{% endif %}>{{ b.ordem }}. {{ b.nome }}</text>
+      </g>
+    {% endfor %}
+  </svg>
+</section>
+
+<section class="painel" id="cadeia">
+  <h2>Cadeia de efeitos <small>o áudio passa de cima para baixo</small></h2>
+  {% if incompleta %}
+    <div class="aviso erro">Cadeia incompleta: depois do gabinete é preciso adicionar um microfone (RN08).</div>
+  {% endif %}
+  {% if not blocos %}<p class="vazio">Nenhum bloco na cadeia ainda.</p>{% endif %}
+  <ol class="cadeia">
+    {% for b in blocos %}
+      <li class="bloco {{ b.tipo|lower }}">
+        <div class="bloco-topo">
+          <strong>{{ b.nome }}</strong> <span class="tipo">{{ b.tipo|title }}</span>
+          {% if dono %}
+            <span class="mover">
+              <form method="post" action="{{ url_for('presets.mover_bloco', preset_id=preset.id, bloco_id=b.id) }}">
+                <button name="direcao" value="cima" class="link" title="Mover para cima" {% if loop.first %}disabled{% endif %}>↑</button>
+                <button name="direcao" value="baixo" class="link" title="Mover para baixo" {% if loop.last %}disabled{% endif %}>↓</button>
+              </form>
+              <form method="post" action="{{ url_for('presets.excluir_bloco', preset_id=preset.id, bloco_id=b.id) }}">
+                <button class="link perigo" title="Remover bloco">✕</button>
+              </form>
+            </span>
+          {% endif %}
+        </div>
+        {% if dono %}
+          <form method="post" class="parametros" action="{{ url_for('presets.editar_bloco', preset_id=preset.id, bloco_id=b.id) }}">
+            {% for p in b.parametros %}
+              <label>{{ p.nome }}<input name="param_{{ p.id_parametro }}" value="{{ '%g' % p.valor_parametro if p.valor_parametro is not none else '' }}" inputmode="decimal" required></label>
+            {% endfor %}
+            {% if b.tipo == 'PEDAL' %}
+              <label>X (cm)<input name="posicao_x" type="number" min="0" value="{{ b.posicao_x }}"></label>
+              <label>Y (cm)<input name="posicao_y" type="number" min="0" value="{{ b.posicao_y }}"></label>
+              <label>Rotação
+                <select name="rotacao">{% for r in (0, 90, 180, 270) %}<option {% if b.rotacao == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+              </label>
+            {% endif %}
+            <button class="botao pequeno">Salvar</button>
+          </form>
+        {% else %}
+          <p class="parametros-leitura">
+            {% for p in b.parametros %}{{ p.nome }}: <b>{{ '%g' % p.valor_parametro if p.valor_parametro is not none else '—' }}</b>{% if not loop.last %} · {% endif %}{% endfor %}
+          </p>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+
+  {% if dono %}
+    <form method="post" class="novo-bloco" action="{{ url_for('presets.adicionar_bloco', preset_id=preset.id) }}">
+      <h3>Adicionar bloco ao fim da cadeia</h3>
+      <input type="search" id="busca-bloco" placeholder="Pesquisar bloco pelo nome…" autocomplete="off">
+      <select name="id_modelo_bloco" id="modelo-bloco" required>
+        {% for tipo, grupo in modelos|groupby('tipo') %}
+          <optgroup label="{{ tipo|title }}">
+            {% for m in grupo %}
+              <option value="{{ m.id }}" data-tipo="{{ m.tipo }}">{{ m.nome }}{% if m.comprimento %} ({{ m.comprimento }} × {{ m.largura }} cm){% endif %}</option>
+            {% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+      <div class="posicao" id="campos-pedal">
+        <label>X (cm)<input name="posicao_x" type="number" min="0" value="0"></label>
+        <label>Y (cm)<input name="posicao_y" type="number" min="0" value="0"></label>
+        <label>Rotação<select name="rotacao"><option>0</option><option>90</option><option>180</option><option>270</option></select></label>
+      </div>
+      <button class="botao">Adicionar</button>
+    </form>
+    <script>
+      // RF10: pesquisa de blocos pelo nome e campos de posição só para pedais
+      const busca = document.getElementById('busca-bloco');
+      const select = document.getElementById('modelo-bloco');
+      const camposPedal = document.getElementById('campos-pedal');
+      function atualizarCampos() {
+        const opcao = select.selectedOptions[0];
+        camposPedal.hidden = !opcao || opcao.dataset.tipo !== 'PEDAL';
+      }
+      busca.addEventListener('input', () => {
+        const termo = busca.value.toLowerCase();
+        let primeira = null;
+        for (const opcao of select.options) {
+          const visivel = opcao.text.toLowerCase().includes(termo);
+          opcao.hidden = !visivel;
+          if (visivel && !primeira) primeira = opcao;
+        }
+        if (select.selectedOptions[0]?.hidden && primeira) primeira.selected = true;
+        atualizarCampos();
+      });
+      select.addEventListener('change', atualizarCampos);
+      atualizarCampos();
+    </script>
+  {% endif %}
+</section>
+
+<section class="painel" id="avaliacao">
+  <h2>Avaliações</h2>
+  {% if interacao %}
+    <form method="post" action="{{ url_for('presets.avaliar', preset_id=preset.id) }}" class="votar">
+      {% set gostei = votos.votei and votos.meu_voto %}{% set naogostei = votos.votei and not votos.meu_voto %}
+      <button name="voto" value="{{ 'remover' if gostei else 'like' }}" class="voto {% if gostei %}ativo{% endif %}" {% if not g.usuario %}disabled{% endif %}>▲ Like {{ votos.likes }}</button>
+      <button name="voto" value="{{ 'remover' if naogostei else 'dislike' }}" class="voto {% if naogostei %}ativo{% endif %}" {% if not g.usuario %}disabled{% endif %}>▼ Dislike {{ votos.dislikes }}</button>
+      {% if not g.usuario %}<span class="dica"><a href="{{ url_for('auth.login', proximo=request.path) }}">Entre</a> para avaliar.</span>{% endif %}
+    </form>
+  {% else %}
+    <p class="vazio">Presets privados não recebem avaliações nem comentários (RN13).</p>
+  {% endif %}
+</section>
+
+{% if interacao %}
+<section class="painel" id="comentarios">
+  <h2>Comentários</h2>
+  {% macro comentario(c) %}
+    <div class="comentario">
+      <p class="meta"><b>{{ c.nome_usuario or 'Usuário anônimo' }}</b> · {{ c.dt_publicacao.strftime('%d/%m/%Y %H:%M') }}</p>
+      <p>{{ c.texto }}</p>
+      {% if g.usuario %}
+        <details><summary>Responder</summary>
+          <form method="post" action="{{ url_for('presets.comentar', preset_id=preset.id) }}">
+            <input type="hidden" name="resposta_a" value="{{ c.id }}">
+            <textarea name="texto" rows="2" required maxlength="2000"></textarea>
+            <button class="botao pequeno">Enviar resposta</button>
+          </form>
+        </details>
+      {% endif %}
+      <div class="respostas">{% for r in c.respostas %}{{ comentario(r) }}{% endfor %}</div>
+    </div>
+  {% endmacro %}
+  {% for c in comentarios %}{{ comentario(c) }}{% else %}<p class="vazio">Nenhum comentário ainda.</p>{% endfor %}
+  {% if g.usuario %}
+    <form method="post" action="{{ url_for('presets.comentar', preset_id=preset.id) }}" class="novo-comentario">
+      <textarea name="texto" rows="3" placeholder="Escreva um comentário…" required maxlength="2000"></textarea>
+      <button class="botao">Comentar</button>
+    </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

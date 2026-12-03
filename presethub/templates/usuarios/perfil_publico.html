@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}{{ usuario.nome_usuario }}{% endblock %}
+{% block conteudo %}
+<div class="perfil">
+  <img class="avatar" src="{{ url_for('usuarios.avatar', usuario_id=usuario.id) }}" alt="">
+  <div>
+    <h1>{{ usuario.nome_usuario }}</h1>
+    <p class="metricas"><b>{{ metricas.publicados }}</b> presets públicos · <b>{{ metricas.likes }}</b> likes recebidos</p>
+  </div>
+</div>
+<section class="painel">
+  <h2>Presets públicos</h2>
+  {% if presets %}
+    <table class="tabela">
+      <thead><tr><th>Preset</th><th>Blocos</th><th>Likes</th><th>Dislikes</th></tr></thead>
+      <tbody>
+        {% for p in presets %}
+          <tr><td><a href="{{ url_for('presets.detalhe', preset_id=p.id) }}">{{ p.nome }}</a></td>
+              <td>{{ p.blocos }}</td><td>{{ p.likes }}</td><td>{{ p.dislikes }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}<p class="vazio">Este usuário ainda não publicou presets.</p>{% endif %}
+</section>
+{% endblock %}
